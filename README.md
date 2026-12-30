@@ -247,14 +247,6 @@ The next development milestones focus on moving NexusAI toward a more complete e
 
 ---
 
-## Acknowledgements
-
-This repository builds upon an existing open-source project. Refer to the original upstream repository and its license for attribution and licensing information:
-
-https://github.com/sarodeshital/Enterprise-Agentic-AI-Operations-Platform
-
-NexusAI development should preserve applicable upstream license notices and clearly document original modifications.
-
 ---
 
 ## Project
