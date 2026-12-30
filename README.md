@@ -1,4 +1,4 @@
-# Enterprise Agentic AI Platform — Multi-Agent RAG + MCP
+# NexusAI — Enterprise Agentic AI & Operations Platform
 
 Production-oriented reference implementation for an enterprise AI assistant that combines:
 
