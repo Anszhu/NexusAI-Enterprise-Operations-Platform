@@ -1,331 +1,264 @@
 # NexusAI — Enterprise Agentic AI & Operations Platform
 
-Production-oriented reference implementation for an enterprise AI assistant that combines:
+NexusAI is an enterprise-focused Agentic AI platform designed to coordinate intelligent agents, retrieve organizational knowledge, and automate operational workflows.
 
-- LangGraph stateful multi-agent orchestration
-- LangChain model/tool abstractions
-- RAG over enterprise documents with PostgreSQL + pgvector
-- MCP tool server
-- Azure OpenAI as the primary LLM provider
-- Provider abstraction for Azure / AWS Bedrock / Google Gemini
-- FastAPI REST API + WebSocket streaming
-- Redis-backed short-term state/cache
-- Event-driven audit events
-- Guardrails, citations, tool allowlists, retries and structured outputs
-- Docker Compose for local development
-- Jenkins CI/CD
-- Kubernetes manifests
-- Prometheus-style health/metrics endpoint
-- Pytest unit tests
+It combines **LangGraph-based multi-agent orchestration**, **Retrieval-Augmented Generation (RAG)**, **LLM-powered decision-making**, and **FastAPI services** to demonstrate how AI systems can support real-world enterprise operations.
 
-> This is a portfolio/learning implementation. Replace secrets, authentication, authorization,
-> network policies, model endpoints and compliance controls before production use.
+The project focuses on connecting AI reasoning with business workflows through modular agents, contextual knowledge retrieval, policy checks, and tool execution.
 
-## Business use case
+---
 
-An enterprise employee asks questions such as:
+## Overview
 
-- "What is our travel reimbursement policy?"
-- "Find the latest approved security exception procedure."
-- "Create a support ticket for the incident described below."
-- "Summarize the relevant policy and show the sources."
+Enterprise teams often work across disconnected systems, internal documentation, support workflows, and operational processes. NexusAI explores how agentic AI can bring these components together through an orchestrated workflow.
 
-The system routes work through specialized agents:
+A user submits a request, and the system routes it through specialized stages that can retrieve relevant information, evaluate policies, execute supported actions, and generate a response.
 
-1. Router Agent — classifies the request.
-2. Retrieval Agent — searches the vector index and returns grounded context.
-3. Policy Agent — interprets retrieved policy text.
-4. Action Agent — proposes or executes an approved enterprise tool.
-5. Reviewer Agent — checks grounding, citations and unsafe/unsupported claims.
-6. Final Agent — produces the user-facing answer.
+### Key Capabilities
 
-MCP exposes enterprise tools through a standard tool interface.
+- **Multi-Agent Orchestration:** Graph-based workflow involving routing, retrieval, policy evaluation, action execution, review, and response generation.
+- **Enterprise RAG:** Document chunking, embedding generation, and semantic retrieval using PostgreSQL and pgvector.
+- **LLM Integration:** Azure OpenAI-powered language model and embedding integration.
+- **Workflow Automation:** Tool-based execution for demonstrating operational actions.
+- **REST APIs:** FastAPI endpoints for chat, health checks, metrics, and WebSocket communication.
+- **Containerization:** Docker and Docker Compose configuration for local infrastructure.
+- **Testing:** Initial automated tests for workflow routing and document chunking.
+- **CI/CD Foundation:** Jenkins pipeline configuration with linting, testing, and build stages.
+
+---
 
 ## Architecture
 
 ```text
-                       +----------------------+
-                       |       Client         |
-                       | Web / API / Copilot  |
-                       +----------+-----------+
-                                  |
-                         REST / WebSocket
-                                  |
-                       +----------v-----------+
-                       |       FastAPI        |
-                       | Auth boundary / API  |
-                       +----------+-----------+
-                                  |
-                       +----------v-----------+
-                       |     LangGraph        |
-                       | stateful workflow    |
-                       +----------+-----------+
-                                  |
-            +---------------------+----------------------+
-            |                     |                      |
-     +------v------+       +------v------+        +------v------+
-     | Router      |       | Retrieval   |        | Action      |
-     | Agent       |       | Agent       |        | Agent       |
-     +------+------+       +------+------+        +------+------+
-            |                     |                      |
-            |              +------v------+               |
-            |              | PostgreSQL  |               |
-            |              | + pgvector  |               |
-            |              +-------------+               |
-            |                                             |
-            |                                      +------v------+
-            |                                      | MCP Server  |
-            |                                      | tools       |
-            |                                      +------+------+
-            |                                             |
-            |                                  +----------+----------+
-            |                                  | ticket / policy /  |
-            |                                  | employee systems   |
-            |                                  +---------------------+
-            |
-     +------v------+
-     | Reviewer    |
-     +------+------+
-            |
-     +------v------+
-     | Final LLM   |
-     +-------------+
+                 ┌────────────────────────┐
+                 │      User Request      │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │       FastAPI          │
+                 │     API Gateway        │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │   LangGraph Workflow   │
+                 └────────────┬───────────┘
+                              │
+             ┌────────────────┼────────────────┐
+             ▼                ▼                ▼
+       ┌──────────┐    ┌────────────┐    ┌────────────┐
+       │  Router  │    │ Retrieval   │    │   Policy   │
+       │   Agent  │    │   Agent     │    │   Agent    │
+       └──────────┘    └────────────┘    └────────────┘
+                              │
+                              ▼
+                     ┌────────────────┐
+                     │ Action Handler │
+                     └───────┬────────┘
+                             │
+                             ▼
+                     ┌────────────────┐
+                     │ Review Agent   │
+                     └───────┬────────┘
+                             │
+                             ▼
+                     ┌────────────────┐
+                     │ Final Response │
+                     └────────────────┘
 
- Observability: structured logs + metrics + audit events
- CI/CD: GitHub -> Jenkins -> tests -> Docker -> registry -> Kubernetes
+             ┌─────────────────────────────┐
+             │ PostgreSQL + pgvector       │
+             │ Knowledge Retrieval         │
+             └─────────────────────────────┘
 ```
 
-LangGraph is used because it is designed for long-running, stateful agent orchestration,
-including persistence, streaming and human-in-the-loop patterns.
+---
 
-## Repository layout
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Language | Python |
+| AI Orchestration | LangGraph, LangChain |
+| LLM Integration | Azure OpenAI |
+| Backend | FastAPI, Pydantic |
+| Retrieval | RAG, Embeddings, Semantic Search |
+| Database | PostgreSQL, pgvector |
+| Infrastructure | Docker, Docker Compose |
+| CI/CD | Jenkins |
+| Monitoring | Prometheus Client, Python Logging |
+| Testing | Pytest |
+| Communication | REST API, WebSockets |
+
+---
+
+## Project Structure
 
 ```text
-enterprise-agentic-ai-platform/
-├── app/
-│   ├── api.py
-│   ├── config.py
-│   ├── graph.py
-│   ├── llm.py
-│   ├── schemas.py
-│   ├── observability.py
-│   ├── rag/
-│   │   ├── chunking.py
-│   │   ├── embeddings.py
-│   │   └── store.py
-│   ├── agents/
-│   │   ├── router.py
-│   │   ├── retrieval.py
-│   │   ├── policy.py
-│   │   ├── action.py
-│   │   ├── reviewer.py
-│   │   └── final.py
-│   └── services/
-│       └── tools.py
-├── mcp_server/
-│   └── server.py
-├── scripts/
-│   └── ingest.py
-├── tests/
-│   ├── test_api.py
-│   ├── test_graph.py
-│   └── test_rag.py
-├── docs/
-│   ├── architecture.md
-│   └── interview.md
-├── k8s/
-│   ├── deployment.yaml
-│   └── service.yaml
-├── .github/workflows/
-│   └── ci.yml
+NexusAI-Enterprise-Operations-Platform/
+│
+├── action.py
+├── api.py
+├── chunking.py
+├── cli.py
+├── config.py
+├── embeddings.py
+├── final.py
+├── graph.py
+├── llm.py
+├── observability.py
+├── policy.py
+├── retrieval.py
+├── reviewer.py
+├── router.py
+├── schemas.py
+├── server.py
+├── store.py
+├── tools.py
+│
+├── test_graph.py
+├── test_rag.py
+│
 ├── Dockerfile
 ├── docker-compose.yml
 ├── Jenkinsfile
+├── ci.yml
+├── deployment.yaml
+├── service.yaml
 ├── requirements.txt
 ├── .env.example
-├── .gitignore
+│
+├── architecture.md
 └── README.md
 ```
 
-## Language focus
+---
 
-The application is **Python-first**. The AI agents, LangGraph orchestration, RAG pipeline, API, MCP integration, ingestion and tests are implemented in Python. Docker, Kubernetes and Jenkins files are deployment infrastructure.
+## How the Workflow Operates
 
-## Quick start
+1. **Request Intake:** The API receives a user request.
+2. **Intent Routing:** The router determines the appropriate workflow path.
+3. **Knowledge Retrieval:** Relevant information is retrieved from the vector database when required.
+4. **Policy Evaluation:** The policy stage evaluates the request against configured rules.
+5. **Action Execution:** Supported tools demonstrate operational task execution.
+6. **Response Review:** The review stage evaluates generated content against retrieved context.
+7. **Response Generation:** The system prepares the final response.
 
-### 1. Clone
+---
+
+## Enterprise Use Cases
+
+NexusAI explores agentic workflows for:
+
+- **IT Operations:** Support request handling and incident workflow automation.
+- **Knowledge Management:** Retrieving information from internal documentation.
+- **Business Operations:** Automating structured, repeatable operational tasks.
+- **Enterprise Support:** Routing requests and generating context-aware responses.
+- **Policy-Aware Workflows:** Applying configured business rules before supported actions.
+
+---
+
+## Current Implementation & Roadmap
+
+The repository is an evolving engineering project. The following roadmap distinguishes existing foundations from planned enhancements.
+
+| Capability | Status |
+|---|---|
+| LangGraph workflow orchestration | Implemented |
+| Azure OpenAI integration | Implemented |
+| PostgreSQL + pgvector retrieval | Implemented |
+| FastAPI REST endpoints | Implemented |
+| WebSocket endpoint | Initial implementation |
+| Policy and review stages | Initial implementation |
+| Demo tool execution | Implemented |
+| Prometheus metrics and logging | Basic implementation |
+| Docker infrastructure configuration | Configured; build validation pending |
+| Persistent agent memory and checkpointing | Planned |
+| MCP-based enterprise integrations | Planned |
+| Human-in-the-loop approvals | Planned |
+| OAuth2/OIDC and enterprise RBAC | Planned |
+| LLM tracing and evaluation | Planned |
+| Production CI/CD deployment | Planned |
+| Multi-cloud LLM provider support | Planned |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- PostgreSQL with pgvector
+- Azure OpenAI deployment and API credentials
+- Docker and Docker Compose (optional)
+
+### Environment Configuration
+
+Create a local `.env` file using `.env.example` as a reference.
+
+Configure the required Azure OpenAI and PostgreSQL environment variables before starting the application.
+
+**Never commit API keys, credentials, or production secrets to the repository.**
+
+### Installation
 
 ```bash
-git clone https://github.com/<your-user>/enterprise-agentic-ai-platform.git
-cd enterprise-agentic-ai-platform
+git clone https://github.com/Anszhu/NexusAI-Enterprise-Operations-Platform.git
+
+cd NexusAI-Enterprise-Operations-Platform
+
+python -m venv .venv
 ```
 
-### 2. Create environment
+Activate the environment:
 
 ```bash
-python -m venv .venv
 # Windows
 .venv\Scripts\activate
-# Linux/macOS
+
+# Linux / macOS
 source .venv/bin/activate
+```
 
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
-copy .env.example .env
 ```
 
-### 3. Configure Azure OpenAI
+> Application startup and Docker commands should be documented after the repository structure, imports, and container build have been validated.
 
-Set these in `.env`:
+---
 
-```env
-AZURE_OPENAI_ENDPOINT=https://YOUR-RESOURCE.openai.azure.com/
-AZURE_OPENAI_API_KEY=YOUR_KEY
-AZURE_OPENAI_API_VERSION=2025-01-01-preview
-AZURE_OPENAI_CHAT_DEPLOYMENT=YOUR_CHAT_DEPLOYMENT
-AZURE_OPENAI_EMBEDDING_DEPLOYMENT=YOUR_EMBEDDING_DEPLOYMENT
-```
+## Engineering Priorities
 
-The code intentionally keeps model access behind `app/llm.py`, so the graph does not depend
-directly on a vendor-specific client.
+The next development milestones focus on moving NexusAI toward a more complete enterprise implementation:
 
-### 4. Start infrastructure
+- Stateful agent workflows with persistent checkpointing.
+- MCP servers and integrations with external enterprise systems.
+- Secure tool execution with approval workflows.
+- Authentication, authorization, and tenant-aware access controls.
+- Advanced retrieval with hybrid search and reranking.
+- LLM observability, tracing, latency, and token-cost tracking.
+- Automated agent and RAG evaluation.
+- Validated container builds and functional CI/CD deployment.
+- Cloud infrastructure provisioning and deployment automation.
 
-```bash
-docker compose up -d postgres redis
-```
+---
 
-### 5. Run API
+## Acknowledgements
 
-```bash
-uvicorn app.api:app --reload --port 8000
-```
+This repository builds upon an existing open-source project. Refer to the original upstream repository and its license for attribution and licensing information:
 
-Open:
+https://github.com/sarodeshital/Enterprise-Agentic-AI-Operations-Platform
 
-```text
-http://localhost:8000/docs
-```
+NexusAI development should preserve applicable upstream license notices and clearly document original modifications.
 
-Health:
+---
 
-```text
-http://localhost:8000/health
-```
+## Project
 
-### 6. Ingest a document
+**NexusAI — Enterprise Agentic AI & Operations Platform**
 
-Put `.txt` or `.md` files under `data/` and run:
-
-```bash
-python scripts/ingest.py
-```
-
-### 7. Query
-
-```bash
-curl -X POST http://localhost:8000/v1/chat \
-  -H "Content-Type: application/json" \
-  -d "{\"message\":\"What is the travel reimbursement policy?\"}"
-```
-
-## WebSocket
-
-```text
-ws://localhost:8000/v1/ws/{thread_id}
-```
-
-Send:
-
-```json
-{"message":"Summarize the travel policy and cite the source."}
-```
-
-## MCP
-
-Start the MCP server:
-
-```bash
-python -m mcp_server.server
-```
-
-The sample MCP server exposes:
-
-- `search_policy`
-- `create_support_ticket`
-- `get_employee_profile`
-
-Keep write/action tools behind authentication and authorization in real deployments.
-
-## Docker
-
-```bash
-docker build -t enterprise-agentic-ai:latest .
-docker run --env-file .env -p 8000:8000 enterprise-agentic-ai:latest
-```
-
-## CI/CD
-
-Jenkins pipeline stages:
-
-1. Checkout
-2. Install
-3. Lint
-4. Unit tests
-5. Build image
-6. Security scan hook
-7. Push image
-8. Deploy to Kubernetes
-
-The Jenkinsfile intentionally leaves registry credentials/deployment environment-specific.
-
-## Cloud mapping
-
-Primary reference deployment:
-
-```text
-Azure OpenAI / Azure AI platform
-        |
-Azure Container Apps or AKS
-        |
-Azure Database for PostgreSQL + pgvector
-        |
-Azure Cache for Redis
-        |
-Azure Monitor / Application Insights
-```
-
-Equivalent provider mapping:
-
-| Capability | Azure | AWS | GCP |
-|---|---|---|---|
-| LLM | Azure OpenAI | Bedrock | Gemini |
-| Containers | AKS / Container Apps | EKS / ECS | GKE / Cloud Run |
-| PostgreSQL | Azure PostgreSQL | RDS PostgreSQL | Cloud SQL |
-| Object store | Blob Storage | S3 | Cloud Storage |
-| Secrets | Key Vault | Secrets Manager | Secret Manager |
-| Monitoring | Azure Monitor | CloudWatch | Cloud Monitoring |
-
-The application layer should remain provider-neutral; only the model/infrastructure adapters
-should change.
-
-## Production hardening checklist
-
-- OIDC/JWT authentication
-- RBAC and per-tool authorization
-- managed identity / workload identity
-- Key Vault / Secrets Manager instead of `.env`
-- private networking and egress controls
-- prompt injection detection
-- PII redaction
-- tool input validation
-- human approval for destructive tools
-- rate limiting
-- retries with exponential backoff
-- circuit breakers
-- request/trace IDs
-- LLM cost and latency metrics
-- retrieval quality evaluation
-- golden test set
-- model/version pinning
-- data retention policy
-- audit trail
+Developed as an evolving engineering project exploring enterprise AI orchestration, intelligent automation, and production-oriented AI infrastructure.
